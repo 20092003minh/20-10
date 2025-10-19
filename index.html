@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy 20/10 - Lời Tỏ Tình Đặc Biệt</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            color: #fff;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Background image */
+        .background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            transition: background-image 1s ease-in-out, transform 1s ease-in-out;
+            transform: scale(1.1); /* Zoom nhẹ mặc định */
+        }
+
+        /* Overlay để làm tối background */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 0;
+        }
+
+        /* Nội dung chính */
+        .content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 15% 10%;
+            animation: fadeIn 2s ease-in;
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite, colorChange 5s infinite;
+        }
+
+        #message {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            animation: fadeInText 1s ease-in;
+        }
+
+        /* Button */
+        #reveal-btn {
+            background: #ff69b4;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.5em;
+            cursor: pointer;
+            border-radius: 5px;
+            animation: bounce 2s infinite;
+            margin-top: 20px;
+        }
+
+        /* Hiệu ứng tim bay và hoa rơi */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .heart, .rose {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: red;
+            opacity: 0.8;
+            animation: fall 10s linear infinite;
+        }
+
+        .heart {
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+        }
+
+        .rose {
+            background: pink;
+            border-radius: 50%;
+        }
+
+        /* Confetti cho celebration */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: yellow;
+            opacity: 0.9;
+            animation: confettiFall 5s linear infinite;
+            transform: rotate(45deg);
+        }
+
+        /* Keyframes cho animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInText {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes colorChange {
+            0% { color: #fff; }
+            50% { color: #ff69b4; }
+            100% { color: #fff; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-50px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-100vh) rotate(0deg); }
+            100% { transform: translateY(100vh) rotate(720deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="background" id="background"></div>
+    <div class="overlay"></div>
+    <div class="content">
+        <h1>Happy 20/10, Em bé của anh!</h1>
+        <p id="message">Nhấn vô đây nha bờ rồ! 💖</p>
+        <button id="reveal-btn">Click here 🌹</button>
+    </div>
+    <div class="particles"></div>
+
+    <script>
+        // Danh sách ảnh background và câu nói (4 giai đoạn)
+        const stages = [
+            {
+                image: './3.jpg',
+                message: 'Chúc em mãi chẳng muộn phiền'
+            },
+            {
+                image: './4.jpg',
+                message: 'Xiền thì rủng rỉnh, đẩy lùi âu lo'
+            },
+            {
+                image: './5.jpg',
+                message: 'Lo...Lo...Lo...Love you! ❤️'
+            },
+            {
+                image: './6.jpg',
+                message: 'Yêu em - cô gái của ... (em điền vào chỗ trống giùm anh nhé)!🌹'
+            }
+        ];
+
+        let currentStage = 0;
+        const button = document.getElementById('reveal-btn');
+        const messageElement = document.getElementById('message');
+        const backgroundElement = document.getElementById('background');
+
+        button.addEventListener('click', function() {
+            if (currentStage < stages.length) {
+                // Thay đổi background
+                backgroundElement.style.backgroundImage = `url(${stages[currentStage].image})`;
+                
+                // Thay đổi message với animation
+                messageElement.style.animation = 'none'; // Reset animation
+                messageElement.offsetHeight; // Trigger reflow to restart animation
+                messageElement.textContent = stages[currentStage].message;
+                messageElement.style.animation = 'fadeInText 1s ease-in';
+
+                // Launch confetti mỗi lần bấm
+                launchConfetti();
+
+                currentStage++;
+
+                // Ẩn button sau khi hiển thị stage cuối cùng
+                if (currentStage === stages.length) {
+                    button.style.display = 'none';
+                }
+            }
+        });
+
+        // Khởi tạo background ban đầu (ảnh mặc định)
+        backgroundElement.style.backgroundImage = "url('./1.jpg')";
+
+        // Tạo particles: tim và hoa liên tục
+        function createParticle(type) {
+            const particle = document.createElement('div');
+            particle.classList.add(type);
+            particle.style.left = Math.random() * 100 + 'vw';
+            particle.style.animationDuration = Math.random() * 5 + 5 + 's'; // 5-10s
+            if (type === 'confetti') {
+                particle.style.background = ['red', 'blue', 'green', 'yellow', 'pink'][Math.floor(Math.random() * 5)];
+                particle.style.width = Math.random() * 10 + 5 + 'px';
+                particle.style.height = particle.style.width;
+            }
+            document.querySelector('.particles').appendChild(particle);
+
+            setTimeout(() => {
+                particle.remove();
+            }, 10000);
+        }
+
+        setInterval(() => createParticle('heart'), 500);
+        setInterval(() => createParticle('rose'), 700);
+
+        // Launch confetti burst
+        function launchConfetti() {
+            for (let i = 0; i < 50; i++) { // Giảm số lượng để mượt hơn
+                setTimeout(() => createParticle('confetti'), i * 20);
+            }
+        }
+
+        // Optional: Autoplay music
+        // const audio = new Audio('duong-dan-nhac.mp3');
+        // audio.play();
+    </script>
+</body>
+</html>
